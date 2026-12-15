@@ -100,6 +100,9 @@ object Perms {
                     .putExtra("extra_pkgname", c.packageName),
                 Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", c.packageName))
         },
+        PermItem("access", "🌙", "Hiện trên màn hình khóa (Dịch vụ hỗ trợ)", { c ->
+            (Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: "").contains("${c.packageName}/")
+        }) { c -> start(c, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
         PermItem("ota", "⬇️", "Cài đặt bản cập nhật OTA", { c -> c.packageManager.canRequestPackageInstalls() }) { c ->
             start(c, Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${c.packageName}")))
         }
@@ -147,6 +150,7 @@ object Perms {
             "appops set $k 10008 allow",
             "appops set $k 10020 allow",
             "dumpsys deviceidle whitelist +$k",
+            "cur=\$(settings get secure enabled_accessibility_services); echo \"\$cur\" | grep -q IslandAccess || { if [ -z \"\$cur\" ] || [ \"\$cur\" = null ]; then n=$k/$k.IslandAccess; else n=$k/$k.IslandAccess:\$cur; fi; settings put secure enabled_accessibility_services \"\$n\"; }; settings put secure accessibility_enabled 1",
             "cmd notification allow_listener $k/$k.IslandService"
         ), "Cấp quyền")
     }
