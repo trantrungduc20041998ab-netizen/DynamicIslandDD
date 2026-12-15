@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -98,6 +99,8 @@ fun Screen(tick: Int) {
         Text("Dynamic Island", style = MaterialTheme.typography.headlineMedium)
         PermissionsPanel(tick)
         HorizontalDivider()
+        var scale by remember { mutableIntStateOf(p.scale) }
+        Setting("Kích thước hiển thị khi mở rộng (%)", scale, 50..120) { scale = it; p.scale = it }
         Setting("Chiều rộng (dp)", w, 60..220) { w = it; p.width = it }
         Setting("Chiều cao (dp)", hgt, 20..60) { hgt = it; p.height = it }
         Setting("Độ bo góc khi mở (dp)", corner, 10..60) { corner = it; p.corner = it }
@@ -117,11 +120,63 @@ fun Screen(tick: Int) {
             }
         }
         var alpha by remember { mutableIntStateOf(p.alpha) }
+        var glass by remember { mutableStateOf(p.glass) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Liquid Glass (kính trong)", Modifier.weight(1f))
+            Switch(checked = glass, onCheckedChange = { glass = it; p.glass = it })
+        }
         var glow by remember { mutableStateOf(p.glow) }
         Setting("Độ trong suốt (%)", alpha, 30..100) { alpha = it; p.alpha = it }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Hiệu ứng phát sáng", Modifier.weight(1f))
             Switch(checked = glow, onCheckedChange = { glow = it; p.glow = it })
+        }
+        HorizontalDivider()
+        Text("Khi xoay ngang màn hình", style = MaterialTheme.typography.titleMedium)
+        var land by remember { mutableIntStateOf(p.landscape) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(0 to "Theo camera", 1 to "Giữ phía trên", 2 to "Ẩn").forEach { (m, l) ->
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                        .background(if (land == m) Color(0x553B82F6) else Color(0x22FFFFFF))
+                        .clickable { land = m; p.landscape = m }.padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) { Text(l, style = MaterialTheme.typography.bodySmall) }
+            }
+        }
+        var hideGame by remember { mutableStateOf(p.hideInGame) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Ẩn đảo khi chơi game", Modifier.weight(1f))
+            Switch(checked = hideGame, onCheckedChange = { hideGame = it; p.hideInGame = it })
+        }
+        Text("Muốn đảo hiện cả trên màn hình khóa: bật \"Dịch vụ hỗ trợ\" trong bảng Quyền hệ thống ở trên.", style = MaterialTheme.typography.bodySmall)
+        HorizontalDivider()
+        Text("Icon đáng yêu bên trái đảo", style = MaterialTheme.typography.titleMedium)
+        Text("Hiện khi đảo đang rảnh (cần bật \"Luôn hiện viên thuốc\")", style = MaterialTheme.typography.bodySmall)
+        var mascot by remember { mutableStateOf(p.mascot) }
+        var mAnim by remember { mutableIntStateOf(p.mascotAnim) }
+        listOf("🐱", "🐶", "🐰", "🐻", "🐼", "🦊", "🐥", "🐹", "🐧", "🦄", "🌸", "⭐", "💖", "🍓").chunked(7).forEach { items ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items.forEach { e ->
+                    Box(
+                        Modifier.size(42.dp).clip(CircleShape)
+                            .background(if (mascot == e) Color(0x553B82F6) else Color(0x22FFFFFF))
+                            .clickable { mascot = e; p.mascot = e },
+                        contentAlignment = Alignment.Center
+                    ) { Text(e, style = MaterialTheme.typography.titleLarge) }
+                }
+            }
+        }
+        OutlinedButton(onClick = { mascot = ""; p.mascot = "" }) { Text("Tắt icon") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(0 to "Đứng yên", 1 to "Thở", 2 to "Lắc", 3 to "Nhún").forEach { (m, l) ->
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                        .background(if (mAnim == m) Color(0x553B82F6) else Color(0x22FFFFFF))
+                        .clickable { mAnim = m; p.mascotAnim = m }.padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) { Text(l, style = MaterialTheme.typography.bodySmall) }
+            }
         }
         HorizontalDivider()
         Text("Smart Island: chọn nội dung hiển thị", style = MaterialTheme.typography.titleMedium)
@@ -134,7 +189,9 @@ fun Screen(tick: Int) {
         Text("Ứng dụng được hiện thông báo")
         listOf(
             "com.facebook.orca" to "Messenger", "com.zing.zalo" to "Zalo", "com.facebook.katana" to "Facebook",
-            "com.instagram.android" to "Instagram", "com.google.android.gm" to "Gmail", "other" to "Ứng dụng khác"
+            "com.instagram.android" to "Instagram", "com.google.android.gm" to "Gmail",
+            "com.android.mms" to "Tin nhắn (SMS)", "com.google.android.apps.messaging" to "Google Tin nhắn",
+            "org.telegram.messenger" to "Telegram", "com.whatsapp" to "WhatsApp", "other" to "Ứng dụng khác"
         ).forEach { (k, l) -> ToggleRow(p, "pk:$k", l) }
         HorizontalDivider()
         val perms = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
