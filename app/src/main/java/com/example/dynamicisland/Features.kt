@@ -25,9 +25,16 @@ val BLUE = 0xFF0A84FF.toInt()
 val RED = 0xFFFF453A.toInt()
 val PURPLE = 0xFFBF5AF2.toInt()
 val YELLOW = 0xFFFFD60A.toInt()
+val ORANGE = 0xFFFF9F0A.toInt()
 val BRAND = mapOf(
     "com.facebook.orca" to BLUE, "com.zing.zalo" to BLUE, "com.facebook.katana" to BLUE,
-    "com.instagram.android" to 0xFFE1306C.toInt(), "com.google.android.gm" to RED
+    "com.instagram.android" to 0xFFE1306C.toInt(), "com.google.android.gm" to RED,
+    "com.android.mms" to GREEN, "com.google.android.apps.messaging" to BLUE,
+    "org.telegram.messenger" to 0xFF2AABEE.toInt(), "com.whatsapp" to GREEN, "com.viber.voip" to PURPLE
+)
+val MSG_APPS = setOf(
+    "com.zing.zalo", "com.facebook.orca", "com.android.mms", "com.google.android.apps.messaging",
+    "org.telegram.messenger", "com.whatsapp", "com.viber.voip"
 )
 
 /** Các island phụ: thời tiết, clipboard, ảnh chụp màn hình, game, bluetooth, đèn pin. */
@@ -57,7 +64,7 @@ class Features(private val s: IslandService, private val p: Prefs) {
         val target = !torchOn
         try { cm.setTorchMode(id, target) } catch (_: Exception) { return }
         s.showTransient(Info(emoji(s, "🔦"), if (target) "Đèn pin bật" else "Đèn pin tắt", "Giữ đảo để đổi nhanh",
-            actions = listOf(Action(if (target) "Tắt" else "Bật") { toggleTorch() }), glow = YELLOW))
+            actions = listOf(Action(if (target) "Tắt" else "Bật") { toggleTorch() }), glow = YELLOW, tag = "ĐÈN PIN"))
     }
 
     // ---- 13. Bluetooth ----
@@ -73,7 +80,7 @@ class Features(private val s: IslandService, private val p: Prefs) {
             val major = try { d?.bluetoothClass?.majorDeviceClass } catch (_: SecurityException) { null }
             val ok = i.action == BluetoothDevice.ACTION_ACL_CONNECTED
             val em = if (major == BluetoothClass.Device.Major.AUDIO_VIDEO) "🎧" else "🔵"
-            s.showTransient(Info(emoji(s, em), name, if (ok) "Đã kết nối" else "Đã ngắt kết nối", glow = BLUE))
+            s.showTransient(Info(emoji(s, em), name, if (ok) "Đã kết nối" else "Đã ngắt kết nối", glow = BLUE, tag = "BLUETOOTH"))
         }
     }
 
@@ -81,7 +88,7 @@ class Features(private val s: IslandService, private val p: Prefs) {
     private val clipL = ClipboardManager.OnPrimaryClipChangedListener {
         if (p.on("clip")) {
             val t = try { clipM.primaryClip?.getItemAt(0)?.coerceToText(s)?.toString() } catch (_: Exception) { null }
-            s.showTransient(Info(emoji(s, "📋"), "Đã sao chép", (t ?: "").take(80), glow = YELLOW))
+            s.showTransient(Info(emoji(s, "📋"), "Đã sao chép", (t ?: "").take(80), glow = YELLOW, tag = "CLIPBOARD"))
         }
     }
 
@@ -109,7 +116,7 @@ class Features(private val s: IslandService, private val p: Prefs) {
                         val th = try { s.contentResolver.loadThumbnail(u, Size(96, 96), null) } catch (_: Exception) { null }
                         s.showTransient(Info(
                             th?.let { BitmapDrawable(s.resources, it) } ?: emoji(s, "📸"),
-                            "Đã chụp màn hình", "Chạm để mở", glow = GREEN,
+                            "Đã chụp màn hình", "Chạm để mở", glow = GREEN, tag = "ẢNH CHỤP",
                             onOpen = {
                                 s.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(u, "image/*")
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
@@ -145,7 +152,7 @@ class Features(private val s: IslandService, private val p: Prefs) {
                 val g = p.on("game") && (foreground()?.let { isGame(it) } ?: false)
                 if (g != game) {
                     game = g
-                    if (g) s.showTransient(Info(emoji(s, "🎮"), "Game Mode", "Chỉ hiện cuộc gọi & hẹn giờ", glow = PURPLE))
+                    if (g) s.showTransient(Info(emoji(s, "🎮"), "Game Mode", "Chỉ hiện cuộc gọi & hẹn giờ", glow = PURPLE, tag = "GAME MODE"))
                     else s.refresh()
                 }
             } catch (_: Exception) {}
@@ -184,8 +191,8 @@ class Features(private val s: IslandService, private val p: Prefs) {
                     val now = SystemClock.elapsedRealtime()
                     if (rain >= 60 && now - lastRain > 3 * 3600_000L) {
                         lastRain = now
-                        s.showTransient(Info(emoji(s, "🌧️"), "Sắp có mưa", "Khả năng mưa $rain% · $t°C", glow = BLUE))
-                    } else if (show) s.showTransient(Info(emoji(s, em), "$t°C", txt, glow = BLUE))
+                        s.showTransient(Info(emoji(s, "🌧️"), "Sắp có mưa", "Khả năng mưa $rain% · $t°C", glow = BLUE, tag = "THỜI TIẾT"))
+                    } else if (show) s.showTransient(Info(emoji(s, em), "$t°C", txt, glow = BLUE, tag = "THỜI TIẾT"))
                 }
             } catch (_: Exception) {}
         }.start()
