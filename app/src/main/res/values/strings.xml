@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Dynamic Island</string>
+    <string name="acc_desc">Chỉ dùng để vẽ đảo trên cả màn hình khóa. Ứng dụng không đọc nội dung màn hình.</string>
 </resources>
